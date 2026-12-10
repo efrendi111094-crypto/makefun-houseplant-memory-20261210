@@ -30,6 +30,14 @@ def main() -> None:
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
+    # Round-trip verification: read the file back and confirm it holds
+    # exactly the validated text, with no trailing whitespace or newline.
+    with open("/output/entry.txt", "r", encoding="utf-8", newline="") as handle:
+        written = handle.read()
+    if written != text:
+        raise ValueError("round-trip check failed: file differs from entry text")
+    if written != written.strip():
+        raise ValueError("round-trip check failed: trailing whitespace in file")
     print(f"Wrote {len(text)} characters to /output/entry.txt")
 
 
